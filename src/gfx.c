@@ -97,7 +97,7 @@ void gfx_text(int x, int y, int scale, uint32_t argb, const char *s)
 
 void gfx_flip(void)
 {
-    sceVideoOutSubmitFlip(g_vo, g_cur, ORBIS_VIDEO_OUT_FLIP_MODE_VSYNC, 0);
+    sceVideoOutSubmitFlip(g_vo, g_cur, ORBIS_VIDEO_OUT_FLIP_VSYNC, 0);
     g_cur = (g_cur + 1) % NBUF;
     sceKernelUsleep(16000);   /* грубый лимит ~60 кадров/с */
 }
