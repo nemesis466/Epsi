@@ -6,7 +6,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     env:
       GH_TOKEN: ${{ github.token }}
       DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "1"
@@ -18,6 +18,13 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y clang lld
+
+      # PkgTool.Core написан на старом .NET и требует OpenSSL 1.1,
+      # а в новых Ubuntu стоит только OpenSSL 3. Ставим libssl1.1 рядом.
+      - name: Install libssl1.1 for PkgTool
+        run: |
+          wget -q http://archive.ubuntu.com/ubuntu/pool/main/o/openssl/libssl1.1_1.1.1f-1ubuntu2_amd64.deb
+          sudo dpkg -i libssl1.1_1.1.1f-1ubuntu2_amd64.deb
 
       - name: Download OpenOrbis toolchain
         run: |
