@@ -36,6 +36,16 @@ jobs:
           echo "OO_PS4_TOOLCHAIN=$TC" >> "$GITHUB_ENV"
           chmod -R +x "$TC/bin" || true
 
+      # Системные модули libc.prx и libSceFios2.prx: без них приложение на -lc вылетает при старте.
+      - name: Copy system modules
+        run: |
+          mkdir -p sce_module
+          for f in libc.prx libSceFios2.prx; do
+            found=$(find "$OO_PS4_TOOLCHAIN" -name "$f" | head -n 1)
+            if [ -n "$found" ]; then cp "$found" sce_module/; else echo "NOT FOUND: $f"; fi
+          done
+          ls -la sce_module
+
       - name: Build
         run: make
 
