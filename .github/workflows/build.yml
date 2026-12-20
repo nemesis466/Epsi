@@ -1,0 +1,39 @@
+name: Build PKG
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install clang and lld
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld
+
+      - name: Download OpenOrbis toolchain
+        run: |
+          mkdir -p "$HOME/oo"
+          gh release download --repo OpenOrbis/OpenOrbis-PS4-Toolchain --pattern '*.tar.gz' --dir "$HOME/oo"
+          tar -xzf "$HOME"/oo/*.tar.gz -C "$HOME/oo"
+          LINKX=$(find "$HOME/oo" -name link.x | head -n 1)
+          TC=$(dirname "$LINKX")
+          echo "OO_PS4_TOOLCHAIN=$TC" >> "$GITHUB_ENV"
+          chmod -R +x "$TC/bin" || true
+
+      - name: Build
+        run: make
+
+      - name: Upload PKG
+        uses: actions/upload-artifact@v4
+        with:
+          name: EasyPSInstall-pkg
+          path: "*.pkg"
