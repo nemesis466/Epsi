@@ -7,6 +7,10 @@
 
 #define NBUF 2
 
+/* В твоём тулчейне этих имён нет, поэтому задаём значения Sony сами. */
+#define VO_BUS_MAIN        0            /* основной видеовыход (HDMI) */
+#define VO_PIXEL_BGRA_SRGB 0x80002200   /* формат пикселя B8G8R8A8 sRGB */
+
 static int       g_vo;
 static uint32_t *g_buf[NBUF];
 static int       g_cur;
@@ -34,7 +38,7 @@ static const uint8_t FONT[64][5] = {
 
 int gfx_init(void)
 {
-    g_vo = sceVideoOutOpen(ORBIS_USER_SERVICE_USER_ID_SYSTEM, ORBIS_VIDEO_OUT_BUS_TYPE_MAIN, 0, NULL);
+    g_vo = sceVideoOutOpen(ORBIS_USER_SERVICE_USER_ID_SYSTEM, VO_BUS_MAIN, 0, NULL);
     if (g_vo < 0) return g_vo;
 
     /* Видеопамять должна лежать в "direct memory", выровненной по 2 МБ. */
@@ -56,7 +60,7 @@ int gfx_init(void)
     }
 
     OrbisVideoOutBufferAttribute attr;
-    sceVideoOutSetBufferAttribute(&attr, ORBIS_VIDEO_OUT_PIXEL_FORMAT_B8_G8_R8_A8_SRGB,
+    sceVideoOutSetBufferAttribute(&attr, VO_PIXEL_BGRA_SRGB,
                                   ORBIS_VIDEO_OUT_TILING_MODE_LINEAR, ORBIS_VIDEO_OUT_ASPECT_RATIO_16_9,
                                   SCREEN_W, SCREEN_H, SCREEN_W);
     r = sceVideoOutRegisterBuffers(g_vo, 0, addrs, NBUF, &attr);
